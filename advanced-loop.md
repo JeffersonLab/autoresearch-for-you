@@ -76,9 +76,35 @@ and outside models are optional sections of the program file.
 What always stays with the user: git, anything that leaves the machine, held-out and blind data, the budgets, the
 goal, and the common rule files.
 
-## Files a program keeps
+## Layout of a program
 
-All under `{space}`, the program's folder for state:
+One folder per program. Every program made from these templates has the same layout, so a person or a fresh session
+finds a file without asking. A folder appears with its first file: the set-up creates no empty folder.
+
+```text
+<project>/               {repo}
+  README.md              for people: the question, the state with its date, this layout, the start lines
+  CLAUDE.md              for the harness: a map of under 40 lines (another harness has its own file name)
+  <program>-loop.md      the program file, yours to review and edit
+  worker-common.md       the worker's rules, an unchanged copy
+  overseer-common.md     the overseer's rules, an unchanged copy
+  overseer-current.md    the overseer's assignment and state
+  .gitignore             environments and caches
+  configs/local.yaml     machine facts: paths, the split, caps
+  docs/design-notes.md   why the loop has this shape, and what the data showed at set-up
+  scripts/               numbered by stage: 1xx data, 2xx reference rows, 3xx training, 4xx scoring, 7xx figures
+  <package>/, tests/     code that several scripts share, and its tests
+  space/                 {space}: the state of the program, listed below
+  overseer-space/        {overseer-space}: the overseer's decisions, questions, timeline, loop metrics, pruning
+{data}                   outside the project: converted data, models, logs; never in git
+```
+
+The set-up writes the files from `README.md` to `docs/design-notes.md` and the state files. Phase 0 writes the first
+scripts, the shared code and the environment. `overseer-current.md` and `overseer-space/` exist only with an overseer;
+an overseer of several programs keeps both in a folder of its own. The clone of this repository stays outside the
+project: the two copied rule files belong to the program from then on.
+
+Under `{space}`:
 
 - `STATUS.md` - where to resume: what runs now, what is next, what waits on the user. Under 40 lines.
 - `LEDGER.md` - every phase and variant: the hypothesis before the work, the outcome after. Append-only.
@@ -86,6 +112,8 @@ All under `{space}`, the program's folder for state:
 - `notes/DECISIONS.md` - the user's decisions in the user's words, and the defaults the agent took.
 - `FINDINGS.md` - bugs and contradictions found on the way, one line each, status first.
 - `timeline.yaml` - one tagged line per event: who did what, when, with which file as evidence.
+- `backlog.md` - the changes still to try, ranked by expected gain. `budget.yaml` - each limit and its use.
+- `inbox.md` - the overseer's briefs to the worker, when the harness has no message tool between sessions.
 - `expectations/` - the stamped expectation of each batch.
 - `instruments.md` - each instrument with its three tests.
 - `perf/` - the ruler's table, the data manifest, `pulses.json`.
@@ -101,23 +129,24 @@ Only you know these. The agent decides everything else and records it where you 
 - **The goal:** one question with a measurable answer, and what should exist at the end.
 - **The data:** where it is, simulation or real, and what must stay unread (test, held-out, blind).
 - **What "better" means:** the one number that says a method beats another, and what must not get worse.
-- **Today's method:** what exists now. It is measured first.
-- **Budgets:** machines, compute hours, disk, a deadline.
+- **Today's method:** what exists now. It is measured first. Say "none" for a quantity that has no method yet.
+- **Budgets:** machines, compute hours (GPU-hours, core-hours), disk, a deadline.
 - **What stays yours:** beyond git and everything that leaves the machine.
 
 ### The prompt
 
-In the folder of your project, with this repository's five files at hand, type:
+Clone this repository beside your project folder, outside it. In the project folder (a new, empty folder will do),
+type:
 
 ```text
-Take worker-common.md, worker-specific.md, overseer-common.md, overseer-specific.md and advanced-loop.md as templates
-and write a loop for my idea.
+Take worker-common.md, worker-specific.md, overseer-common.md, overseer-specific.md and advanced-loop.md in
+<path of the clone> as templates and write a loop for my idea in this folder.
 
 Idea and goal: <what you want to find out or build, and who will use the result>
 Data: <where it is, simulation or real, what must stay unread>
 Better means: <the number that says one method beats another, and what must not get worse>
-Today's method: <what exists now>
-Compute and budgets: <machines, hours, disk, deadline>
+Today's method: <what exists now, or "none">
+Compute and budgets: <machines, GPU-hours or core-hours, disk, deadline>
 Stays mine: <additions to git and everything that leaves the machine>
 Overseer: <yes or no>
 ```
@@ -127,24 +156,36 @@ Overseer: <yes or no>
 This section addresses the agent that received the prompt above.
 
 1. Read the five files in full before writing anything.
-2. Copy `worker-common.md` and `overseer-common.md` into the project unchanged. The worker's rules point to the
+2. Look before you write: the project folder, and of the data the listing, the column names and one file. That file
+   belongs to the training part from then on. A file that may become test, held-out or blind data is counted from the
+   listing and stays unopened. Write what you opened and what it showed to `docs/design-notes.md`, with the reasons
+   for the shape you give the loop.
+3. Copy `worker-common.md` and `overseer-common.md` into the project folder unchanged, and record the commit of the
+   clone in `notes/DECISIONS.md` (the date of the copy, when it is no git clone). The worker's rules point to the
    overseer's section on measuring the loop, also when no overseer runs. Rules change only on the user's word.
-3. Choose a short program name from the idea. Write `<program>-loop.md` from `worker-specific.md`. Fill every
-   placeholder from the prompt and from reading the project. Delete the "Put:" and "Example:" lines and the optional
-   sections the program does not need. Do not invent a number that the user must set: write `ASK` in its place and
-   add the question.
-4. Create `{space}` with its state files: `STATUS.md` (first line `PHASE0 NOT STARTED`), `LEDGER.md` with the Phase 0
-   entry, `QUESTIONS.md`, `notes/DECISIONS.md` (the user's words from the prompt as `D-user` entries, verbatim; each
-   default you took as a `D-default` entry), `FINDINGS.md`, `timeline.yaml`, `instruments.md` with the list of
-   instruments and empty rows, `notes/retired.md`, `perf/pulses.json`, an empty `budget.yaml`, the
-   backlog file the program file names.
-5. With an overseer: write `overseer-current.md` from `overseer-specific.md` and create the overseer's space.
-6. Write a short instruction file for the harness (for Claude Code: `CLAUDE.md`) with the start line, the few rules
+4. Choose a short program name from the idea. Write `<program>-loop.md` from `worker-specific.md`. Fill every
+   placeholder from the prompt and from step 2. Delete the "Put:" and "Example:" lines and the optional sections the
+   program does not need. Do not invent a number that the user must set: write `ASK` in its place and add the
+   question. Keep the file under 350 lines: reasons go to `docs/design-notes.md`.
+5. Create `{space}` as `space/` with its state files: `STATUS.md` (first line `PHASE0 NOT STARTED`), `LEDGER.md` with
+   the Phase 0 entry, `QUESTIONS.md`, `notes/DECISIONS.md` (the user's words from the prompt as `D-user` entries,
+   verbatim; each default you took as a `D-default` entry), `FINDINGS.md`, `timeline.yaml` (your lines carry
+   `actor: setup`), `instruments.md` with the list of instruments and empty rows, `notes/retired.md`,
+   `perf/pulses.json`, `budget.yaml` with the limits known so far and no use, and `backlog.md` with the candidates
+   you see, marked unranked: a gain is stated before an entry runs.
+6. With an overseer: write `overseer-current.md` from `overseer-specific.md`, and create `overseer-space/` with
+   `DECISIONS.md` (the prompt as its first order), `QUESTIONS.md` and `timeline.yaml`. When the harness has no message
+   tool between sessions, or you cannot tell, create `{space}/inbox.md` and name it in the program file.
+7. Write `configs/local.yaml` (the machine facts the prompt and step 2 gave), `.gitignore`, and `README.md` for a
+   person who never saw the chat: the question, the state with its date, the layout, the start lines.
+8. Write a short instruction file for the harness (for Claude Code: `CLAUDE.md`) with the start lines, the few rules
    that matter most in this program, and where to look. Keep it under 40 lines: it is a map to the other files.
-7. Ask the user only for what the list "What you supply" leaves open: one message, lettered options, the
-   recommendation first. Decide the rest.
-8. End with the files written, the defaults taken, the open questions and the two start lines. Do not start the run.
-   Do not commit.
+9. Ask the user only for what the list "What you supply" leaves open: one message, lettered options, the
+   recommendation first. A budget the user must set and did not give is a `BLOCKING(!)` question for the work that
+   spends it. Decide the rest.
+10. Compare the tree you made with section Layout of a program. End with the files written, the defaults taken, the
+    open questions and the two start lines. Do not start the run. Do not commit and do not create a git repository:
+    git is the user's.
 
 ### Start lines
 

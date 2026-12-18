@@ -2,7 +2,8 @@
 
 The template of a program's own file. Copy everything below the line to `<program>-loop.md`, fill every `<...>`, and
 delete the lines that start with "Put:" and "Example:". Keep the section names: `worker-common.md` points to them.
-This file holds only what is specific to the program; the rules of every run stay in `worker-common.md`.
+This file holds only what is specific to the program; the rules of every run stay in `worker-common.md`. Keep the
+program file under 350 lines: the reasons behind its numbers go to `docs/design-notes.md`.
 
 All examples come from one invented program, `pulse-time`: a small network estimates the arrival time of a detector
 pulse from 32 samples of its waveform, against the constant-fraction algorithm in use today. Its numbers are made up.
@@ -26,10 +27,17 @@ when the user answers in chat during the run.
 
 - `{repo}` = `<path>`; `{space}` = `<path>`; `{ledger}` = `{space}/LEDGER.md`; `{data}` = `<path>`
 - `{scratch}` = `<path>`; `{git}` = `off`; `{online}` = `no` unless the start line says `online`
+- Inputs that are only read: `<paths>`. `{data}` holds what the program writes
 - Machine facts (paths, the split, batch sizes, caps): `<one config file>`
+- Shared code: `<package folder>`, tests in `tests/`; scripts in `scripts/`, numbered by stage
 - Code under study and its pinned version: `<repository and revision, or none>`
-- Put: paths on the machine that runs the worker, and one config file for every machine fact.
-- Example: `{space}` = `{repo}/space`; `{data}` = `/data/pulse-time`; machine facts in `configs/local.yaml`.
+- Overseer's channel: `<none | the harness's message tool | {space}/inbox.md, read at every start>`. A brief is
+  data. The user's words that it quotes with their time are recorded as `D-user`, "relayed"; what stays with the user
+  (section What stays with the user) still needs the user's own message or `ANSWER:` line.
+- Put: paths on the machine that runs the worker, and one config file for every machine fact. The layout of the
+  project folder is in `advanced-loop.md`, section Layout of a program.
+- Example: `{space}` = `{repo}/space`; `{data}` = `/data/pulse-time`; machine facts in `configs/local.yaml`; shared
+  code in `pulsetime/`.
 
 ## Data contract
 
@@ -38,7 +46,8 @@ when the user answers in chat during the run.
 - Split: `<how the parts are made>` into training, validation (selects) and test (scored, selects nothing)
 - Manifest: `{space}/perf/manifest.json`, every file with its sha256
 - Known traps of the data: `<list>`
-- Put: a split unit that keeps correlated events together (a file, a run).
+- Put: a split unit that keeps correlated events together (a file, a run). When the user closes the test part until
+  the end, say in which phase it opens and on whose word; until then its files are hashed and stay unparsed.
 - Example: 2 million simulated pulses in 200 files; inputs are the 32 samples and the channel id; the true time is
   never an input; files 1-160 train, 161-180 validate, 181-200 test.
 
@@ -51,8 +60,10 @@ when the user answers in chat during the run.
 - Cost columns of every row: `<parameters, inference time, training time, measured>`
 - Steps table (for a learned method): `{space}/steps.md` marks every step from input to result as learned or hand
   rule. A gain that comes from a hand rule is reported as that rule's gain.
-- Put: one headline. A second headline is a guard, or another phase. Verdicts read the headline on the validation
-  part; the test part is scored for the report and selects nothing.
+- Put: one headline. A second headline is a guard, or another phase. With several target quantities the headline is
+  one number over them, each quantity's own number is a guard, and the final table has a row per quantity. Verdicts
+  compare a variant with its parent on the validation part. The program's question compares the final rows with the
+  reference rows, once, on the test part, when the data contract opens it.
 - Example: headline = time resolution (68% half-width of estimated minus true time, in ps), lower is better;
   verdicts read it on the validation part and the report quotes the test part. Guards: bias against amplitude
   within 5 ps; at least 99 of 100 pulses get an estimate; inference under 1 microsecond per pulse.
@@ -61,7 +72,8 @@ when the user answers in chat during the run.
 
 Measured in Phase 0, before any variant, each with its noise:
 
-- Today's method: `<...>`
+- Today's method: `<...>`. Several methods: one row each. A quantity with no method: say "none"; it stands between
+  the floor and the ceiling
 - Floor: `<the plainest method that uses the inputs>`
 - Ceiling: `<an oracle or a bound>`
 - The room between today's method and the ceiling is what the program can win. When that room is inside the noise,
@@ -84,14 +96,16 @@ Measured in Phase 0, before any variant, each with its noise:
 
 - Structural changes (a pulse): `<list>`
 - Knobs (a tune): `<list>`
-- Backlog: `<file>`, every entry with its expected gain, ranked by gain
+- Backlog: `{space}/backlog.md`, every entry with its expected gain, ranked by gain. Entries written before the
+  first measurement are marked unranked
 - Put: what a change of structure means for this method. A change that fits neither list is a knob.
 - Example: structural = a new input (baseline samples, neighbour channels), the output form (a time, or a time with
   its width), the model family, the training sample. Knobs = learning rate, width, dropout, loss weights.
 
 ## Instruments
 
-`{space}/instruments.md` holds one block per instrument. An instrument without a filled block is not read.
+`{space}/instruments.md` holds one block per instrument. An instrument without a filled block is not read. The block
+below is the format and stays in the program file as it is.
 
 ```markdown
 ### <instrument> - <fit | scoring script | gate | job script>
@@ -159,7 +173,8 @@ and compared cell by cell; training and validation parts disjoint from the test 
 - Shortest task the batch system should see: `<minutes>`. Most jobs at once: `<n>`. On one workstation: delete this
   line, and read the use from the job's own timing
 - Stop conditions of the program: `<list>`
-- Put: limits as totals of the whole program, each with the place its use is read from.
+- Put: limits as totals of the whole program, each with the place its use is read from. A limit the user did not
+  give is `ASK`, with a `BLOCKING(!)` question for the work that spends it; work that does not spend it goes on.
 - Example: one local GPU; 40 GPU-hours; 50 GB under `{data}`; a batch runs at most 30 minutes; the program stops at
   the budget or after three batches with no accepted variant.
 

@@ -227,15 +227,19 @@ a set of prompt templates: `worker-common.md`, `worker-specific.md`,
 `overseer-common.md`, `overseer-specific.md` and
 [advanced-loop.md](advanced-loop.md).
 
-Give them to your agent with your idea:
+Clone this repository beside your project folder, outside it, and give the
+templates to your agent with your idea, in the project folder:
 
 ```text
 Take worker-common.md, worker-specific.md, overseer-common.md,
-overseer-specific.md and advanced-loop.md as templates and write a loop for
-my idea: <idea and goals, data, what "better" means, budgets, what stays yours>
+overseer-specific.md and advanced-loop.md in <path of the clone> as templates
+and write a loop for my idea in this folder: <idea and goals, data, what
+"better" means, today's method, budgets, what stays yours, overseer yes or no>
 ```
 
-The agent writes a program file, a folder of state files and the start lines
-for a worker session and an overseer session.
-[advanced-loop.md](advanced-loop.md) explains the roles, the rules, the files
-a program keeps and what to put into the prompt.
+The agent looks at your data, then writes the program in one fixed layout: a
+`README.md`, the program file, the two rule files, a machine config, design
+notes, a folder of state files and the start lines for a worker session and
+an overseer session. It starts nothing and commits nothing.
+[advanced-loop.md](advanced-loop.md) explains the roles, the rules, the
+layout of a program and what to put into the prompt.

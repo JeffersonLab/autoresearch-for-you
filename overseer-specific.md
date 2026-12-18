@@ -13,17 +13,19 @@ Written `<date -u stamp>`, check `<n>`. Under 150 lines, no state sentence over 
 ## Assignment
 
 - Programs overseen: `<name; folder; worker session; the protocol files to read at a full re-read>`
-- `{overseer-space}` = `<folder for the overseer's decisions, questions, loop metrics and pruning output>`
-- Wake: every `<interval>`, or at the time of the next expected result
+- `{overseer-space}` = `<overseer-space/ in the project folder; a folder of its own for several programs>`
+- Wake: every `<interval>`, or at the time of the next expected result. The user sets the timer
 - How the overseer reaches a worker: `<the harness's message tool to that session, or a file {space}/inbox.md that the
   worker reads at each start>`
 - Combined read command: `<one command that prints, for every program, the head of STATUS.md, the times of the state
   files, the last timeline lines and the job list>`
-- Example: `pulse-time`; `~/work/pulse-time`; session "pulse worker"; files `pulse-time-loop.md`, `worker-common.md`.
+- Example: `pulse-time`; `~/work/pulse-time`; session "pulse worker"; files `pulse-time-loop.md`, `worker-common.md`;
+  wake every hour while a job runs and every six hours otherwise.
 
 ## The user's orders in force
 
-Verbatim, with the time. The overseer's reading stands apart and the user can change it.
+Verbatim, with the time. The overseer's reading stands apart and the user can change it. An order longer than 30
+words keeps its full text in `{overseer-space}/DECISIONS.md`; this list quotes the sentence a check needs.
 
 - `O-user-<n>` `<time>`: "`<the user's words>`"
   - Overseer's reading: `<...>`. Passed on to: `<session, time>`
