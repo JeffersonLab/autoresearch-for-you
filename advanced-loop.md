@@ -83,7 +83,7 @@ finds a file without asking. A folder appears with its first file: the set-up cr
 
 ```text
 <project>/               {repo}
-  README.md              for people: the question, the state with its date, this layout, the start lines
+  README.md              for people: the question, where the state is, this layout, the start lines
   CLAUDE.md              for the harness: a map of under 40 lines (another harness has its own file name)
   <program>-loop.md      the program file, yours to review and edit
   worker-common.md       the worker's rules, an unchanged copy
@@ -177,7 +177,8 @@ This section addresses the agent that received the prompt above.
    `DECISIONS.md` (the prompt as its first order), `QUESTIONS.md` and `timeline.yaml`. When the harness has no message
    tool between sessions, or you cannot tell, create `{space}/inbox.md` and name it in the program file.
 7. Write `configs/local.yaml` (the machine facts the prompt and step 2 gave), `.gitignore`, and `README.md` for a
-   person who never saw the chat: the question, the state with its date, the layout, the start lines.
+   person who never saw the chat: the question, the layout, the start lines. For the state it points to
+   `space/STATUS.md` and `space/QUESTIONS.md`: a state copied into the README goes stale.
 8. Write a short instruction file for the harness (for Claude Code: `CLAUDE.md`) with the start lines, the few rules
    that matter most in this program, and where to look. Keep it under 40 lines: it is a map to the other files.
 9. Ask the user only for what the list "What you supply" leaves open: one message, lettered options, the
