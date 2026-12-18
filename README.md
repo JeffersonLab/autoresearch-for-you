@@ -55,6 +55,9 @@ humans, not part of the loop).
 | `jana4ml4fpga/` | The source tree at the pre-optimization state, stripped to the SRO chain: the `evio6_file` plugin, the `evio_sro_parser` library, the log service and the CLI (~46 files). Self-contained: CMake fetches and builds JANA2/spdlog/fmt if not preinstalled; only ROOT is required. See [its README](jana4ml4fpga/README.md) for components and parameters. |
 | `config/hot_channels.csv` | Calibration input of the locked coincidence finder (always-on channels to ignore). Part of the fixed workload — do not regenerate. |
 | `optimize.md` | The task prompt for the agent: working rules + the optimization loop protocol. |
+| `advanced-loop.md` | Entry document of the advanced loop: prompt templates for your own multi-phase research program, with a worker and an overseer agent. Start here to write a loop for your idea. |
+| `worker-common.md`, `worker-specific.md` | The worker's templates: the rules of every run, and the template of a program's own file (question, data, scoring table, phases, budgets). |
+| `overseer-common.md`, `overseer-specific.md` | The overseer's templates: the rules of the session that checks the workers, and the template of its current-state file. |
 | `docker/` | Dockerfiles for the agent images: `Dockerfile` → `eicdev/eic-claude` (EIC software stack + Claude Code + uv), `Dockerfile.opencode` → `eicdev/eic-opencode` (same stack + opencode + uv). |
 | `docs/running-docker.md` | How to run the container: every flag explained, login, headless run, gotchas. |
 | `docs/make_frame_display.py` | Renders the frame picture above from a chain output file. Optional reading aid. |
@@ -215,3 +218,24 @@ bare-host run as unsupported territory (or as an early hint for your agent).
 - The interesting output is not only the final MB/s: read the agent's ledger.
   Which hypotheses did it try? Which did it reject, and were the reasons
   right?
+
+## Advanced loop: your own research program
+
+`optimize.md` is one goal in one run. For a program of several phases, with
+batch compute and a user who is away most of the time, this repository holds
+a set of prompt templates: `worker-common.md`, `worker-specific.md`,
+`overseer-common.md`, `overseer-specific.md` and
+[advanced-loop.md](advanced-loop.md).
+
+Give them to your agent with your idea:
+
+```text
+Take worker-common.md, worker-specific.md, overseer-common.md,
+overseer-specific.md and advanced-loop.md as templates and write a loop for
+my idea: <idea and goals, data, what "better" means, budgets, what stays yours>
+```
+
+The agent writes a program file, a folder of state files and the start lines
+for a worker session and an overseer session.
+[advanced-loop.md](advanced-loop.md) explains the roles, the rules, the files
+a program keeps and what to put into the prompt.
