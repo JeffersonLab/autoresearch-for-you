@@ -25,8 +25,8 @@ goes. The **ruler** is the one scoring script and its table.
 
 ## Every session
 
-1. Read `{space}/STATUS.md`, then process `{space}/QUESTIONS.md` (section Question format). Resume from where the last
-   run stopped.
+1. Read `{space}/STATUS.md`, process `{space}/QUESTIONS.md` (section Question format), and read the overseer's inbox
+   when the program file names one. Resume from where the last run stopped.
 2. Run the session check the program file names (hashes, reference rows scored again, data parts disjoint). A mismatch
    that no ledger entry explains is a STOP. Until Phase 0 has written the check, STATUS.md says it is missing.
 3. After a context compaction, read the program file, this file and STATUS.md again: a summary drops the rules.
@@ -64,7 +64,7 @@ What is not in a file is gone when the session ends. Each fact has one home, and
   the program file names. Nothing else selects: no side script, no plot, no number computed in chat.
 - Reference rows are measured first, in Phase 0, before any variant: today's method, a plain floor, a ceiling (an
   oracle or a bound). Why: without them a phase can work inside a limit nobody measured.
-- The validation part selects. The test part is scored and selects nothing.
+- The validation part selects. The test part selects nothing; the program file says when it is opened and scored.
 - A headline has guards: the quantities that must not get worse. The program file lists them.
 - After Phase 0 the manifest, the split, the reference rows and the scoring script are frozen by statement, and the
   session check compares their hashes. A change to the scoring script scores every row again in the same step, and the
